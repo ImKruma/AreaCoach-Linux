@@ -1,4 +1,4 @@
-//go:build !windows
+//go:build !windows && !linux
 
 // Package platform contains the operating-system specific helpers.
 package platform

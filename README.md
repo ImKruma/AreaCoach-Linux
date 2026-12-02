@@ -213,18 +213,22 @@ click, like a key overlay, and changes the area in OpenTabletDriver.
   `settings.json` (a copy of the original, `settings.json.areacoach-backup`, is kept the
   first time).
 - Nothing is sent anywhere. Its own files (settings, the memory of your widths in
-  `calibration.json`, a log) are in `%APPDATA%\AreaCoach`.
+  `calibration.json`, a log) are in `%APPDATA%\AreaCoach` on Windows and
+  `~/.config/AreaCoach` on Linux.
 
 ## Requirements and install
 
-- Windows 10 or 11
 - [OpenTabletDriver](https://opentabletdriver.net) 0.6, in absolute mode
 - osu! stable or osu!lazer
-- The Microsoft Edge WebView2 Runtime (part of Windows 11; without it the interface opens
-  in the browser)
+- **Windows**: Windows 10 or 11. The Microsoft Edge WebView2 Runtime is part of Windows 11;
+  without it, the interface opens in the browser.
+- **Linux**: GTK 3 and WebKitGTK 4.1, an X11 session or XWayland (used by most Wayland
+  desktops), and `xdg-open`.
+  osu! stable must run under Wine. Sounds use `aplay` when it is installed; sound is silent
+  when it is not.
 
-Download `AreaCoach.exe` from the Releases page and start it: there is nothing to
-install.
+On Windows, download `AreaCoach.exe` from the Releases page and start it. On Linux, build
+from source with the instructions below and run `./AreaCoach`.
 
 ## Troubleshooting
 
@@ -248,9 +252,25 @@ install.
 Requires Go 1.24 or newer.
 
 ```sh
+# Linux
+go build -trimpath -o AreaCoach .
+
 # Windows exe (from any OS)
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o AreaCoach.exe .
 ```
+
+To create an x86_64 AppImage, install [appimagetool](https://github.com/AppImage/appimagetool/releases)
+and run:
+
+```sh
+APPIMAGETOOL=/path/to/appimagetool ./scripts/build-appimage.sh
+```
+
+The script builds the Linux executable, places it with the desktop entry and icon in an
+AppDir, and asks `appimagetool` to create `dist/AreaCoach-x86_64.AppImage`. The AppImage
+still requires GTK 3 and WebKitGTK 4.1 on the system.
+
+Run it with `./dist/AreaCoach-x86_64.AppImage`.
 
 Add `-X areacoach/internal/server.Version=X.Y.Z` to `-ldflags` to stamp the version.
 `rsrc_windows_amd64.syso` holds the Windows icon and manifest, built from `build/`:
@@ -280,7 +300,7 @@ it, with its checksum, to the GitHub release.
 | `internal/geom` | From osu! pixels to the screen and the tablet |
 | `internal/osu` | Readers for maps, replays (stable and lazer), `osu!.db`, the settings and osu!lazer's files |
 | `internal/otd` | OpenTabletDriver settings and its connection |
-| `internal/platform` | Windows: the osu! window, cursor, keys, sound |
+| `internal/platform` | Windows and Linux: osu! window, cursor, keys, and sound |
 | `internal/server`, `web` | The local interface |
 
 ## License and credits
