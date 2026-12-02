@@ -3,6 +3,9 @@
 *.test
 *.out
 
+# Windows build artifacts
+*.exe
+
 # Packaged release artifacts
 /dist/
 
