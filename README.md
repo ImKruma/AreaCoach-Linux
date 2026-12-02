@@ -213,22 +213,19 @@ click, like a key overlay, and changes the area in OpenTabletDriver.
   `settings.json` (a copy of the original, `settings.json.areacoach-backup`, is kept the
   first time).
 - Nothing is sent anywhere. Its own files (settings, the memory of your widths in
-  `calibration.json`, a log) are in `%APPDATA%\AreaCoach` on Windows and
-  `~/.config/AreaCoach` on Linux.
+  `calibration.json`, a log) are in `~/.config/AreaCoach`.
 
 ## Requirements and install
 
 - [OpenTabletDriver](https://opentabletdriver.net) 0.6, in absolute mode
 - osu! stable or osu!lazer
-- **Windows**: Windows 10 or 11. The Microsoft Edge WebView2 Runtime is part of Windows 11;
-  without it, the interface opens in the browser.
 - **Linux**: GTK 3 and WebKitGTK 4.1, an X11 session or XWayland (used by most Wayland
   desktops), and `xdg-open`.
   osu! stable must run under Wine. Sounds use `aplay` when it is installed; sound is silent
   when it is not.
 
-On Windows, download `AreaCoach.exe` from the Releases page and start it. On Linux, build
-from source with the instructions below and run `./AreaCoach`.
+Build from source with the instructions below and run `./AreaCoach`, or download the
+Linux AppImage from the Releases page.
 
 ## Troubleshooting
 
@@ -252,11 +249,7 @@ from source with the instructions below and run `./AreaCoach`.
 Requires Go 1.24 or newer.
 
 ```sh
-# Linux
 go build -trimpath -o AreaCoach .
-
-# Windows exe (from any OS)
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags "-s -w -H windowsgui" -o AreaCoach.exe .
 ```
 
 To create an x86_64 AppImage, install [appimagetool](https://github.com/AppImage/appimagetool/releases)
@@ -273,11 +266,6 @@ still requires GTK 3 and WebKitGTK 4.1 on the system.
 Run it with `./dist/AreaCoach-x86_64.AppImage`.
 
 Add `-X areacoach/internal/server.Version=X.Y.Z` to `-ldflags` to stamp the version.
-`rsrc_windows_amd64.syso` holds the Windows icon and manifest, built from `build/`:
-
-```sh
-go run github.com/akavel/rsrc@latest -manifest build/app.manifest -ico build/icon.ico -o rsrc_windows_amd64.syso
-```
 
 Run the tests with `go test ./...`: they include a simulated player for the Replay
 section, one for Live (with a fake OpenTabletDriver), and players of different kinds for
@@ -286,8 +274,7 @@ whose hand wants a smaller area, one who needs a bigger one, one who always land
 one who is off more after every change while getting used to it, and a check that the
 reliability doesn't collapse once it is high), about a minute in all.
 
-Pushing a tag like `v3.1.0` makes the *Release* workflow build `AreaCoach.exe` and attach
-it, with its checksum, to the GitHub release.
+Linux releases are published as x86_64 AppImages on the GitHub Releases page.
 
 ### Layout
 
@@ -300,7 +287,7 @@ it, with its checksum, to the GitHub release.
 | `internal/geom` | From osu! pixels to the screen and the tablet |
 | `internal/osu` | Readers for maps, replays (stable and lazer), `osu!.db`, the settings and osu!lazer's files |
 | `internal/otd` | OpenTabletDriver settings and its connection |
-| `internal/platform` | Windows and Linux: osu! window, cursor, keys, and sound |
+| `internal/platform` | Linux screen, cursor, keys, sound, and osu! detection under Wine |
 | `internal/server`, `web` | The local interface |
 
 ## License and credits

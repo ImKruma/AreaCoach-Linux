@@ -183,7 +183,7 @@ type Settings struct {
 	Profiles []Profile `json:"profiles"`
 }
 
-// CandidatePaths returns where settings.json usually lives on Windows.
+// CandidatePaths returns common Linux settings paths and optional application directories.
 func CandidatePaths(extraDirs ...string) []string {
 	var out []string
 	if la := os.Getenv("LOCALAPPDATA"); la != "" {
